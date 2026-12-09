@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore"
+import { addDoc, collection, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore"
 import { db } from "./firebase"
 
 export const getCategories = async () => {
@@ -7,6 +7,19 @@ export const getCategories = async () => {
         if (!result.empty) {
             const categList = result.docs.map(doc => ({ id: doc.id, ...doc.data() }))
             return categList
+        }
+    } catch (error) {
+        console.log(error.code);
+        console.log(error.message);
+    }
+}
+
+export const getConditions = async () => {
+    try {
+        const result = await getDocs(collection(db, "conditions"))
+        if (!result.empty) {
+            const condList = result.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+            return condList
         }
     } catch (error) {
         console.log(error.code);
@@ -33,5 +46,14 @@ export const saveUser = async (user) => {
     } catch (error) {
         console.log(error.message);
         return false
+    }
+}
+
+export const addProduct = async (product) => {
+    try {
+        const docRef=await addDoc(collection(db,"products"),{...product,createdAt:serverTimestamp()})
+        return docRef
+    } catch (error) {
+        console.log(error.message);
     }
 }

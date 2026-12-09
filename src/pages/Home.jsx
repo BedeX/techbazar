@@ -2,15 +2,12 @@ import React, { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router'
 import { getCategories } from '../api'
 import { CategoryCard } from '../components/CategoryCard'
+import { useContext } from 'react'
+import { CategContext } from '../context/CategContext'
 
 export const Home = () => {
-  const [categories, setCategories] = useState(null)
+  const {categories, setCategories} = useContext(CategContext)
   const navigate = useNavigate()
-
-  useEffect(() => {
-    getCategories().then(setCategories)
-  }, [])
-
   return (
     <section className="text-center py-16">
       <h1 className="text-4xl font-bold text-fuchsia-600 mb-4">Üdv a TechBazáron!</h1>
@@ -26,13 +23,6 @@ export const Home = () => {
           />
         ))}
       </div>
-
-{/*       <NavLink
-        to="/products"
-        className="inline-block bg-fuchsia-600 text-white px-6 py-3 rounded-md hover:bg-fuchsia-700 transition-colors"
-      >
-        Termékek böngészése
-      </NavLink> */}
     </section>
   )
 }

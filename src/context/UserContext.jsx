@@ -9,9 +9,13 @@ export const UserContext = createContext()
 
 export const UserProvider = ({ children }) => {
     const [user, setUser] = useState(null)
+    const [loading, setLoading] = useState(true)
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => setUser(currentUser))
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser)
+            setLoading(false)
+        })
         return () => unsubscribe()
     }, [])
 
@@ -19,7 +23,7 @@ export const UserProvider = ({ children }) => {
         await signOut(auth)
     }
     return (
-        <UserContext.Provider value={{user,logoutUser, isLoggedIn:!!user}}>
+        <UserContext.Provider value={{user,logoutUser, isLoggedIn:!!user, loading}}>
             {children}
         </UserContext.Provider>
     )
