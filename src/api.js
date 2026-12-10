@@ -1,5 +1,40 @@
-import { addDoc, collection, doc, getDoc, getDocs, serverTimestamp, setDoc } from "firebase/firestore"
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from "firebase/firestore"
 import { db } from "./firebase"
+import { deleteImage } from "./cloudinaryUtils"
+
+//új avatar mentése, a régi kép törlése:
+export const updateAvatar = async (uid, public_id) => {
+    try {
+        const docRef = doc(db, "avatars", uid)
+        const docSnap = await getDoc(docRef)
+        if (!docSnap.exists()) {
+            await setDoc(docRef, { uid, public_id })
+        } else {
+            const oldPublicId = docSnap.data().public_id
+            await updateDoc(docRef, { public_id })
+            await deleteImage(oldPublicId)
+        }
+    } catch (error) {
+        console.log("Avatar frissítési hiba:", error);
+        throw error
+    }
+}
+
+//avatar törlése (fiók törlésekor):
+export const deleteAvatar = async (uid) => {
+    try {
+        const docRef = doc(db, "avatars", uid)
+        const docSnap = await getDoc(docRef)
+        if (docSnap.exists()) {
+            const publicId = docSnap.data().public_id
+            await deleteDoc(docRef)
+            await deleteImage(publicId)
+        }
+    } catch (error) {
+        console.log("Avatar törlési hiba:", error);
+        throw error
+    }
+}
 
 export const getCategories = async () => {
     try {

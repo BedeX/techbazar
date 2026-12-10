@@ -6,6 +6,7 @@ import { CondContext } from '../context/CondContext'
 import { useForm } from 'react-hook-form';
 import { Navigate } from 'react-router'
 import { addProduct } from '../api'
+import { uploadImage } from '../cloudinaryUtils'
 import Swal from 'sweetalert2'
 
 export const AddProduct = () => {
@@ -21,8 +22,17 @@ export const AddProduct = () => {
 
   const addNewProduct = async (data) => {
     console.log(data);
-    const newProduct = { ...data, uid: user.uid, images: [] }
+    const { image, ...productData } = data
+    const newProduct = { ...productData, uid: user.uid, images: [] }
     try {
+      if (image.length > 0) {
+        const uploadResult = await uploadImage(image[0])
+        if (!uploadResult) {
+          Swal.fire({ icon: "error", title: "Nem sikerült feltölteni a képet." })
+          return
+        }
+        newProduct.images = [{ url: uploadResult.url, public_id: uploadResult.public_id }]
+      }
       await addProduct(newProduct)
       console.log('Sikeres hozzáadás')
       Swal.fire({
@@ -86,7 +96,7 @@ export const AddProduct = () => {
 
         <fieldset className="fieldset">
           <label className="label" >Termékképek</label>
-          <div className='border-2 border-dashed rounded-xl p-8 text-center text-gray-500'>Képfeltöltés később</div>
+          <input type="file" accept="image/*" {...register('image')} className="file-input w-full" />
         </fieldset>
 
         <div className="flex justify-end gap-2 pt-4">

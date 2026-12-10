@@ -37,10 +37,10 @@ export const Header = () => {
           {isLoggedIn && <NavLink to="/add-product" className={navLinkClass}>Hirdetés feladása</NavLink>}
           {isLoggedIn ?
             <>
-              <div className="flex flex-1 gap-2 items-center rounded-full">
+              <NavLink to="/profile" className="flex flex-1 gap-2 items-center rounded-full">
                 <p className='font-semibold'>{user.displayName}</p>
-                {user.photoURL ? <img alt="user" src={user.photoURL} className='rounded-full size-10' /> : <RiUser3Fill />}
-              </div>
+                {user.photoURL ? <img alt="user" src={user.photoURL} referrerPolicy="no-referrer" className='rounded-full size-10 object-cover' /> : <RiUser3Fill />}
+              </NavLink>
               <button onClick={handleLogout}><RiLogoutBoxLine /> </button>
             </> :
             <NavLink to="/login" className={navLinkClass}><RiLoginBoxLine/> </NavLink>}
