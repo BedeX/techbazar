@@ -5,6 +5,7 @@ import { Products } from './pages/Products'
 import { Login } from './pages/Login'
 import { AddProduct } from './pages/AddProduct'
 import { UserProfile } from './pages/UserProfile'
+import { ProtectedRoute } from './components/ProtectedRoute'
 
 const myRouter = createBrowserRouter([{
   path: '/',
@@ -12,9 +13,14 @@ const myRouter = createBrowserRouter([{
   children: [
     { index: true, element: <Home /> },
     { path: 'products', element: <Products /> },
+    { path: 'products/:categoryId', element: <Products /> },
     { path: 'login', element: <Login /> },
-    { path: 'add-product', element: <AddProduct/>},
-    { path: 'profile', element: <UserProfile/>}
+    { path: 'profile', element: <UserProfile/>},
+    { element: <ProtectedRoute />,
+      children: [
+        {path: 'add-product', element: <AddProduct/>},
+      ]
+    }
   ]
 }])
 

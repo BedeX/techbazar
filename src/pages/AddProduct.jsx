@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { CategContext } from '../context/CategContext'
 import { useContext } from 'react'
 import { UserContext } from '../context/UserContext'
@@ -6,7 +6,8 @@ import { CondContext } from '../context/CondContext'
 import { useForm } from 'react-hook-form';
 import { Navigate } from 'react-router'
 import { addProduct } from '../api'
-import { uploadImage } from '../cloudinaryUtils'
+import { deleteImage, uploadImage } from '../cloudinaryUtils'
+import { ImageUpload } from '../components/ImageUpload'
 import Swal from 'sweetalert2'
 
 export const AddProduct = () => {
@@ -15,6 +16,8 @@ export const AddProduct = () => {
   const { user, isLoggedIn, loading } = useContext(UserContext)
   const { register, handleSubmit, formState: { errors }, reset } = useForm();
 
+  const [images, setImages] = useState([])
+
   if (loading) return null
   if (!isLoggedIn) return <Navigate to="/" replace />
 
@@ -22,16 +25,18 @@ export const AddProduct = () => {
 
   const addNewProduct = async (data) => {
     console.log(data);
-    const { image, ...productData } = data
+    const productData = data
     const newProduct = { ...productData, uid: user.uid, images: [] }
     try {
-      if (image.length > 0) {
-        const uploadResult = await uploadImage(image[0])
-        if (!uploadResult) {
-          Swal.fire({ icon: "error", title: "Nem sikerült feltölteni a képet." })
+      if (images.length > 0) {
+        const results = await Promise.all(images.map(file => uploadImage(file)))
+        if (results.some(r => !r)) {
+          // ha valamelyik sikertelen, a már feltöltötteket töröljük
+          await Promise.all(results.filter(Boolean).map(r => deleteImage(r.public_id)))
+          Swal.fire({ icon: "error", title: "Nem sikerült feltölteni a képeket." })
           return
         }
-        newProduct.images = [{ url: uploadResult.url, public_id: uploadResult.public_id }]
+        newProduct.images = results.map(r => ({ url: r.url, public_id: r.public_id }))
       }
       await addProduct(newProduct)
       console.log('Sikeres hozzáadás')
@@ -43,6 +48,7 @@ export const AddProduct = () => {
         showConfirmButton: false,
       })
       reset()
+      setImages([])
     } catch (error) {
       console.log(error);
     }
@@ -96,11 +102,11 @@ export const AddProduct = () => {
 
         <fieldset className="fieldset">
           <label className="label" >Termékképek</label>
-          <input type="file" accept="image/*" {...register('image')} className="file-input w-full" />
+          <ImageUpload images={images} setImages={setImages} max={5} />
         </fieldset>
 
         <div className="flex justify-end gap-2 pt-4">
-          <button type="button" className='btn btn-error btn-soft' onClick={() => reset()}>Űrlap törlése</button>
+          <button type="button" className='btn btn-error btn-soft' onClick={() => { reset(); setImages([]) }}>Űrlap törlése</button>
           <button type="submit" className='btn btn-primary'>Hirdetés közzététele</button>
         </div>
       </form>

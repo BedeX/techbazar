@@ -19,7 +19,7 @@ export const Home = () => {
             key={category.id}
             category={category}
             index={i}
-            onClick={() => navigate(`/products?category=${category.id}`)}
+            onClick={() => navigate(`/products/${category.id}`)}
           />
         ))}
       </div>

@@ -3,12 +3,13 @@ import { useContext } from 'react'
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { RiUser3Fill } from "react-icons/ri"
+import { ImageUpload } from '../components/ImageUpload'
 import Swal from 'sweetalert2'
 import { UserContext } from '../context/UserContext'
 
 export const UserProfile = () => {
   const { user, isLoggedIn, loading, updateUser, deleteAccount } = useContext(UserContext)
-  const [file, setFile] = useState(null)
+  const [images, setImages] = useState([])
   const [saving, setSaving] = useState(false)
   const navigate = useNavigate()
 
@@ -17,11 +18,12 @@ export const UserProfile = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!file) return
+    if (images.length === 0) return
     setSaving(true)
     try {
-      await updateUser(file)
+      await updateUser(images[0])
       Swal.fire({ icon: "success", title: "Sikeres profil módosítás!" })
+      setImages([])
     } catch (error) {
       console.log("Hiba a profil frissítés során:", error);
       Swal.fire({ icon: "error", title: "Hiba a profil frissítés során.", text: error.message })
@@ -53,7 +55,7 @@ export const UserProfile = () => {
 
       <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow p-6 space-y-4">
         <label className="label">Új profilkép</label>
-        <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0])} className="file-input w-full" />
+        <ImageUpload images={images} setImages={setImages} />
         <button type="submit" disabled={saving} className="btn btn-primary w-full">
           {saving ? "Feltöltés..." : "Profil frissítése"}
         </button>
