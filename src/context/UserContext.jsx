@@ -25,19 +25,15 @@ export const UserProvider = ({ children }) => {
         await signOut(auth)
     }
 
-    //profilkép módosítása:
     const updateUser = async (file) => {
         const uploadResult = await uploadImage(file)
         if (!uploadResult) throw new Error("Nem sikerült feltölteni a képet.")
         await updateProfile(auth.currentUser, { photoURL: uploadResult.url })
-        //a public_id-t el kell tárolni, hogy később törölni lehessen a képet
         await updateAvatar(auth.currentUser.uid, uploadResult.public_id)
         setUser({ ...auth.currentUser })
     }
 
-    //fiók törlése:
     const deleteAccount = async () => {
-        //törlés előtt újra be kell jelentkezni
         await reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider())
         await deleteAvatar(auth.currentUser.uid)
         await deleteUser(auth.currentUser)

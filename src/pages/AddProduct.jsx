@@ -31,7 +31,6 @@ export const AddProduct = () => {
       if (images.length > 0) {
         const results = await Promise.all(images.map(file => uploadImage(file)))
         if (results.some(r => !r)) {
-          // ha valamelyik sikertelen, a már feltöltötteket töröljük
           await Promise.all(results.filter(Boolean).map(r => deleteImage(r.public_id)))
           Swal.fire({ icon: "error", title: "Nem sikerült feltölteni a képeket." })
           return

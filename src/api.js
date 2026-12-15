@@ -2,7 +2,6 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query,
 import { db } from "./firebase"
 import { deleteImage } from "./cloudinaryUtils"
 
-//új avatar mentése, a régi kép törlése:
 export const updateAvatar = async (uid, public_id) => {
     try {
         const docRef = doc(db, "avatars", uid)
@@ -20,7 +19,6 @@ export const updateAvatar = async (uid, public_id) => {
     }
 }
 
-//avatar törlése (fiók törlésekor):
 export const deleteAvatar = async (uid) => {
     try {
         const docRef = doc(db, "avatars", uid)
@@ -93,20 +91,17 @@ export const addProduct = async (product) => {
     }
 }
 
-//termékek valós idejű lekérdezése (opcionális kategória szűrővel):
 export const getProductsRealtime = (callback, filter = {}) => {
     let productsQuery = collection(db, "products")
     if (filter.category_id) productsQuery = query(productsQuery, where("category_id", "==", filter.category_id))
     const searched = filter.searchedTitle?.trim().toLowerCase()
     return onSnapshot(productsQuery, (snapshot) => {
         let list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
-        // névszerinti szűrés kliens oldalon (kis-nagybetű független, részszó is jó) - így nem kell összetett index
         if (searched) list = list.filter(p => p.product_name?.toLowerCase().includes(searched))
         callback(list)
     })
 }
 
-//eladó adatainak lekérése:
 export const getUserById = async (uid) => {
     try {
         const snap = await getDoc(doc(db, "users", uid))

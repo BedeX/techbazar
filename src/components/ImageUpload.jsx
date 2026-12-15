@@ -5,7 +5,6 @@ import { MdDeleteForever } from "react-icons/md"
 export const ImageUpload = ({ images, setImages, max = 1 }) => {
   const [previews, setPreviews] = useState([])
 
-  // Előnézeti képek létrehozása
   useEffect(() => {
     const list = images.map(file => ({ file, url: URL.createObjectURL(file) }))
     setPreviews(list)
@@ -16,7 +15,6 @@ export const ImageUpload = ({ images, setImages, max = 1 }) => {
     accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp"] },
     multiple: max > 1,
     onDrop: acceptedFiles => {
-      // egy képnél az új kép felülírja a régit
       if (max === 1) return setImages(acceptedFiles.slice(0, 1))
       setImages([...images, ...acceptedFiles].slice(0, max))
     },
