@@ -88,12 +88,33 @@ export const addProduct = async (product) => {
         return docRef
     } catch (error) {
         console.log(error.message);
+        throw error
+    }
+}
+
+export const updateProduct = async (id, data) => {
+    try {
+        await updateDoc(doc(db, "products", id), { ...data, updatedAt: serverTimestamp() })
+    } catch (error) {
+        console.log(error.message);
+        throw error
+    }
+}
+
+export const deleteProduct = async (product) => {
+    try {
+        await deleteDoc(doc(db, "products", product.id))
+        await Promise.all((product.images ?? []).map(image => deleteImage(image.public_id)))
+    } catch (error) {
+        console.log(error.message);
+        throw error
     }
 }
 
 export const getProductsRealtime = (callback, filter = {}) => {
     let productsQuery = collection(db, "products")
     if (filter.category_id) productsQuery = query(productsQuery, where("category_id", "==", filter.category_id))
+    if (filter.uid) productsQuery = query(productsQuery, where("uid", "==", filter.uid))
     const searched = filter.searchedTitle?.trim().toLowerCase()
     return onSnapshot(productsQuery, (snapshot) => {
         let list = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))

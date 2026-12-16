@@ -41,7 +41,7 @@ export const Header = () => {
                 <p className='font-semibold'>{user.displayName}</p>
                 {user.photoURL ? <img alt="user" src={user.photoURL} referrerPolicy="no-referrer" className='rounded-full size-10 object-cover' /> : <RiUser3Fill />}
               </NavLink>
-              <button onClick={handleLogout}><RiLogoutBoxLine /> </button>
+              <button onClick={handleLogout} className='cursor-pointer'><RiLogoutBoxLine /> </button>
             </> :
             <NavLink to="/login" className={navLinkClass}><RiLoginBoxLine/> </NavLink>}
         </nav>

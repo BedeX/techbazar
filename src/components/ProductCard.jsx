@@ -20,7 +20,7 @@ export const ProductCard = (product) => {
       <div className="card-body flex flex-col">
         <h2 className="card-title">{product_name}</h2>
         <p className="text-sm text-gray-500">{category?.name} | {condition?.name}</p>
-        <p className="line-clamp-3">{description}</p>
+        <p className="line-clamp-3 grow-0">{description}</p>
         <div className="card-actions justify-end mt-auto">
           <button className="btn btn-primary" onClick={() => setShowModal(true)}>Érdekel</button>
         </div>

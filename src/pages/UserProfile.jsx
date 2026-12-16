@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { RiUser3Fill } from "react-icons/ri"
 import { ImageUpload } from '../components/ImageUpload'
-import Swal from 'sweetalert2'
+import { MyProducts } from '../components/MyProducts'
+import { toastSuccess, toastError } from '../toast'
 import { UserContext } from '../context/UserContext'
 
 export const UserProfile = () => {
@@ -22,11 +23,11 @@ export const UserProfile = () => {
     setSaving(true)
     try {
       await updateUser(images[0])
-      Swal.fire({ icon: "success", title: "Sikeres profil módosítás!" })
+      toastSuccess("Sikeres profil módosítás!")
       setImages([])
     } catch (error) {
       console.log("Hiba a profil frissítés során:", error);
-      Swal.fire({ icon: "error", title: "Hiba a profil frissítés során.", text: error.message })
+      toastError("Hiba a profil frissítés során.")
     } finally {
       setSaving(false)
     }
@@ -39,29 +40,33 @@ export const UserProfile = () => {
       navigate('/')
     } catch (error) {
       console.log("Hiba a fiók törlése során:", error);
-      Swal.fire({ icon: "error", title: "Nem sikerült törölni a fiókot.", text: error.message })
+      toastError("Nem sikerült törölni a fiókot.")
     }
   }
 
   return (
-    <section className="max-w-sm mx-auto text-center space-y-4">
-      <h1 className="text-2xl font-bold">Profil módosítása</h1>
+    <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6">
+      <section className="w-full max-w-sm shrink-0 text-center space-y-4">
+        <h1 className="text-2xl font-bold">Profil módosítása</h1>
 
-      <div className="flex flex-col items-center gap-2">
-        <p className="font-semibold">Felhasználó név: {user.displayName}</p>
-        <p>Email cím: {user.email}</p>
-        {user.photoURL ? <img alt="user" src={user.photoURL} referrerPolicy="no-referrer" className="rounded-full size-24 object-cover" /> : <RiUser3Fill className="size-24" />}
-      </div>
+        <div className="flex flex-col items-center gap-2">
+          <p className="font-semibold">Felhasználó név: {user.displayName}</p>
+          <p>Email cím: {user.email}</p>
+          {user.photoURL ? <img alt="user" src={user.photoURL} referrerPolicy="no-referrer" className="rounded-full size-24 object-cover" /> : <RiUser3Fill className="size-24" />}
+        </div>
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow p-6 space-y-4">
-        <label className="label">Új profilkép</label>
-        <ImageUpload images={images} setImages={setImages} />
-        <button type="submit" disabled={saving} className="btn btn-primary w-full">
-          {saving ? "Feltöltés..." : "Profil frissítése"}
-        </button>
-      </form>
+        <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow p-6 space-y-4">
+          <label className="label">Új profilkép</label>
+          <ImageUpload images={images} setImages={setImages} />
+          <button type="submit" disabled={saving} className="btn btn-primary w-full">
+            {saving ? "Feltöltés..." : "Profil frissítése"}
+          </button>
+        </form>
 
-      <button onClick={handleDelete} className="btn btn-error">Fiók törlése</button>
-    </section>
+        <button onClick={handleDelete} className="btn btn-error">Fiók törlése</button>
+      </section>
+
+      <MyProducts uid={user.uid} />
+    </div>
   )
 }

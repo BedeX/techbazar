@@ -3,9 +3,10 @@ import { Link } from 'react-router'
 import { UserContext } from '../context/UserContext'
 import { getUserById } from '../api'
 import { ProductImages } from './ProductImages'
+import { ContactSellerForm } from './ContactSellerForm'
 
 export const ProductModal = ({ product, categoryName, conditionName, onClose }) => {
-  const { isLoggedIn } = useContext(UserContext)
+  const { user, isLoggedIn } = useContext(UserContext)
   const [seller, setSeller] = useState(null)
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export const ProductModal = ({ product, categoryName, conditionName, onClose }) 
                 </>
               ) : <p className="text-gray-500">Az eladó adatai nem érhetők el.</p>}
             </div>
+            {seller?.email && product.uid !== user.uid && <ContactSellerForm seller={seller} product={product} />}
           </>
         ) : (
           <p className="mt-4">Az ár, a teljes leírás és az eladó adatai megtekintéséhez{' '}
